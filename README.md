@@ -9,8 +9,7 @@ LeadFlow AI, Khabar, Mozakra, OMNA People, Dawaa, Fenjan Café.
 Each project has its own repository with the workflows.
 
 ## About this site
-A static page: one `index.html`, no build step and no framework.
-To run it locally, open `index.html` in a browser.
+A static page built with HTML, CSS and vanilla JavaScript (`index.html`, `styles.css`, `app.js`). No build step: open `index.html` in a browser to run it locally.
 
 ## Contact
 adhamabass2020@gmail.com · linkedin.com/in/adham-ahmed-abbas-ai
