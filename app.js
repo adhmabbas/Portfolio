@@ -22,6 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initContactForm();
   initClipboardCopy();
   initResumeModal();
+  initDock();
+  initDashboard();
+  initReveal();
 });
 
 /* ==========================================================================
@@ -135,10 +138,10 @@ function initInteractiveTerminal() {
     '<span class="syntax-keyword">class</span> <span class="syntax-cmd">AutomationEngineer</span>:',
     '    <span class="syntax-keyword">def</span> __init__(self):',
     '        self.name = <span class="syntax-comment">"Adham Ahmed Abbas"</span>',
-    '        self.role = <span class="syntax-comment">"AI Automation Engineer & CS Specialist"</span>',
+    '        self.role = <span class="syntax-comment">"AI Automation Engineer"</span>',
     '        self.degree = <span class="syntax-comment">"Bachelor of Computers & AI (Beni-Suef, GPA 3.1)"</span>',
     '        self.program = <span class="syntax-comment">"DEPI Round 5 (AMIT Learning)"</span>',
-    '        self.skills = [<span class="syntax-comment">"Python"</span>, <span class="syntax-comment">"n8n"</span>, <span class="syntax-comment">"LLMs"</span>, <span class="syntax-comment">"Algorithms"</span>]',
+    '        self.skills = [<span class=\"syntax-comment\">\"n8n\"</span>, <span class=\"syntax-comment\">\"LLM agents\"</span>, <span class=\"syntax-comment\">\"RAG\"</span>, <span class=\"syntax-comment\">\"Python\"</span>, <span class=\"syntax-comment\">\"SQL\"</span>]',
     '    <span class="syntax-keyword">def</span> optimize_pipeline(self):',
     '        <span class="syntax-keyword">return</span> <span class="syntax-comment">"Workflow Executed: 6 live n8n systems"</span>',
     '',
@@ -202,18 +205,19 @@ Available Commands:
       case 'whoami':
         appendLine(`<div class="output-text">
 &gt; <strong>Adham Ahmed Abbas</strong>
-&gt; Role: AI Automation Engineer &amp; Computer Science Specialist
+&gt; Role: AI Automation Engineer
 &gt; Location: Cairo, Egypt
 &gt; Education: Bachelor of Computers and AI – Beni-Suef University (GPA: 3.1)
-&gt; Mission: Engineering autonomous workflows and robust algorithmic architectures.
+&gt; Mission: Building n8n systems that run unattended. 50+ workflows, 6 live systems.
 </div>`);
         break;
 
       case 'skills':
         appendLine(`<div class="output-text">
-<strong>[AI &amp; Automation]</strong>: Workflow Automation, Prompt Engineering, ML/DL, Generative AI, n8n
-<strong>[Software &amp; Dev]</strong>: Python, C++, OOP, Algorithm Design, Data Structures, Complexity
-<strong>[Data &amp; Tools]</strong>: SQL, Database Management, NumPy, Matplotlib Animation, Git
+<strong>[Automation]</strong>: n8n, Webhooks, REST APIs, Workflow Architecture, JavaScript (Code Nodes), Error Handling, Docker
+<strong>[AI]</strong>: LLM Agents, RAG, Prompt Engineering, Embeddings, Gemini API &amp; TTS, Groq, OCR
+<strong>[Data]</strong>: Airtable, Supabase (pgvector), Google Sheets, SQL
+<strong>[Programming]</strong>: Python, JavaScript, C++, HTML/CSS
 </div>`);
         break;
 
@@ -236,7 +240,7 @@ Available Commands:
 &gt; Program: Digital Egypt Pioneers Initiative (DEPI) – Round 5
 &gt; Partner: Powered by AMIT Learning
 &gt; Duration: July 2026 – December 2026 | Cairo, Egypt
-&gt; Focus: 20+ n8n workflows with LLM agents, RAG, validation guardrails, error handling and multi-channel integrations.
+&gt; Focus: 50+ n8n workflows with LLM agents, RAG, validation guardrails, error handling and multi-channel integrations.
 </div>`);
         break;
 
@@ -889,8 +893,8 @@ function initResumeModal() {
       const summaryText = `Adham Ahmed Abbas - AI Automation Engineer & Computer Science Specialist
 Cairo, Egypt | Email: adhamabass2020@gmail.com | Phone: +20 1149746364
 Education: Bachelor of Computers and AI, Beni-Suef University (GPA: 3.1)
-Experience: AI Automation Engineer Trainee - DEPI Round 5 (AMIT Learning), Jul-Dec 2026. 6 live n8n systems, 20+ workflows.
-Skills: n8n, Python, JavaScript, LLM agents, RAG, Prompt Engineering, Workflow Automation, SQL.`;
+Experience: AI Automation Engineer Trainee - DEPI Round 5 (AMIT Learning), Jul-Dec 2026. 6 live n8n systems, 50+ workflows.
+Skills: n8n, Webhooks, REST APIs, JavaScript, LLM agents, RAG, Prompt Engineering, Gemini, Groq, OCR, Airtable, SQL, Python, C++.`;
 
       try {
         await navigator.clipboard.writeText(summaryText);
@@ -900,4 +904,155 @@ Skills: n8n, Python, JavaScript, LLM agents, RAG, Prompt Engineering, Workflow A
       }
     });
   }
+}
+
+
+/* ==========================================================================
+   9. DOCK NAVIGATION
+   ========================================================================== */
+function initDock() {
+  const dock = document.getElementById('dock');
+  if (!dock) return;
+  const items = [...dock.querySelectorAll('.dock-item')];
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (fine) {
+    dock.addEventListener('mousemove', e => {
+      items.forEach(a => {
+        const r = a.getBoundingClientRect();
+        const d = Math.abs(e.clientX - (r.left + r.width / 2));
+        a.style.setProperty('--s', (1 + 0.6 * Math.exp(-(d * d) / (2 * 62 * 62))).toFixed(3));
+      });
+    });
+    dock.addEventListener('mouseleave', () => items.forEach(a => a.style.setProperty('--s', 1)));
+  }
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) items.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  items.forEach(a => { const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) spy.observe(t); });
+  let last = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (y < last - 4) dock.classList.remove('hidden');
+    else if (y > last + 8 && y > 300 && !dock.matches(':hover')) dock.classList.add('hidden');
+    last = y;
+  }, { passive: true });
+  window.addEventListener('mousemove', e => { if (window.innerHeight - e.clientY < 120) dock.classList.remove('hidden'); }, { passive: true });
+  dock.addEventListener('focusin', () => dock.classList.remove('hidden'));
+}
+
+/* ==========================================================================
+   10. REVEAL ON SCROLL
+   ========================================================================== */
+function initReveal() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  document.body.classList.add('js-rv');
+  const sel = '.section-header, .bento-card, .experience-card, .skill-category-card, .project-showcase-card, .upcoming-card, .dash-card, .kpi, .contact-summary-card';
+  const io = new IntersectionObserver((es, ob) => {
+    es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); ob.unobserve(en.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(sel).forEach((el, i) => {
+    el.classList.add('rv');
+    el.style.transitionDelay = ((i % 4) * 80) + 'ms';
+    io.observe(el);
+  });
+}
+
+/* ==========================================================================
+   11. DASHBOARD (donut, counters, capability matrix)
+   ========================================================================== */
+function initDashboard() {
+  const section = document.getElementById('impact');
+  if (!section) return;
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Edit these numbers to match your repositories. "Other builds" is computed from the total.
+  const TOTAL = 50;
+  const GROUPS = [
+    ['LeadFlow AI', 6, '#00ff9d'], ['OMNA People', 6, '#06b6d4'],
+    ['Fenjan Café', 4, '#3b82f6'], ['Dawaa', 2, '#10b981']
+  ];
+  GROUPS.push(['Khabar, Mozakra & other builds', TOTAL - GROUPS.reduce((a, g) => a + g[1], 0), '#94a3b8']);
+
+  // Donut
+  const svg = document.getElementById('donut'), legend = document.getElementById('wfLegend');
+  const wrap = svg.parentElement, R = 78, C = 2 * Math.PI * R, GAP = 3;
+  const bg = document.createElementNS(NS, 'circle');
+  [['cx', 100], ['cy', 100], ['r', R]].forEach(([k, v]) => bg.setAttribute(k, v));
+  bg.setAttribute('class', 'donut-bg'); svg.append(bg);
+  const segs = [], lis = [];
+  let offset = 0;
+  const highlight = i => { wrap.classList.toggle('focus', i !== null); segs.forEach((s, j) => s.classList.toggle('hl', j === i)); lis.forEach((l, j) => l.classList.toggle('hl', j === i)); };
+  GROUPS.forEach((g, i) => {
+    const len = (g[1] / TOTAL) * C;
+    const c = document.createElementNS(NS, 'circle');
+    [['cx', 100], ['cy', 100], ['r', R]].forEach(([k, v]) => c.setAttribute(k, v));
+    c.setAttribute('class', 'donut-seg'); c.setAttribute('stroke', g[2]);
+    c.setAttribute('stroke-dashoffset', (-offset).toFixed(2));
+    c.dataset.len = Math.max(len - GAP, 1).toFixed(2);
+    c.setAttribute('stroke-dasharray', reduce ? c.dataset.len + ' ' + C : '0 ' + C);
+    c.addEventListener('mouseenter', () => highlight(i)); c.addEventListener('mouseleave', () => highlight(null));
+    svg.append(c); segs.push(c); offset += len;
+    const li = el('li'); li.style.setProperty('--c', g[2]);
+    li.append(el('i'), el('span', '', g[0]), el('b', '', String(g[1])));
+    li.addEventListener('mouseenter', () => highlight(i)); li.addEventListener('mouseleave', () => highlight(null));
+    legend.append(li); lis.push(li);
+  });
+
+  // Platforms
+  const cloud = document.getElementById('platforms');
+  ['Airtable', 'Supabase', 'Google Sheets', 'Google Docs', 'Google Drive', 'Google Calendar', 'Gmail', 'Slack', 'Telegram', 'WhatsApp', 'Messenger', 'Instagram']
+    .forEach((p, i) => { const s = el('span', '', p); s.style.transitionDelay = (i * 45) + 'ms'; cloud.append(s); });
+
+  // Capability matrix (edit the 0/1 values to match your projects)
+  const SYS = ['LeadFlow', 'Khabar', 'Mozakra', 'OMNA', 'Dawaa', 'Fenjan'];
+  const CAPS = [
+    ['LLM decision step', [1, 1, 1, 1, 1, 1]],
+    ['RAG & knowledge base', [1, 0, 0, 1, 0, 0]],
+    ['Documents, OCR & vision', [0, 0, 1, 1, 1, 0]],
+    ['Human-in-the-loop approval', [1, 0, 0, 1, 1, 0]],
+    ['Scheduled runs', [1, 1, 1, 0, 1, 1]],
+    ['Chat channels', [0, 1, 0, 0, 1, 1]],
+    ['Text-to-speech', [0, 1, 0, 0, 0, 0]],
+    ['Error handling & alerts', [1, 0, 0, 1, 1, 1]]
+  ];
+  const mx = document.getElementById('matrix'), cells = [];
+  mx.append(el('div'));
+  SYS.forEach((n, c) => { const h = el('div', 'mx-h', n); h.dataset.c = c; cells.push(h); mx.append(h); });
+  CAPS.forEach((row, r) => {
+    const l = el('div', 'mx-l', row[0]); l.dataset.r = r; cells.push(l); mx.append(l);
+    row[1].forEach((v, c) => { const d = el('div', 'mx-d' + (v ? ' on' : '')); d.dataset.r = r; d.dataset.c = c; d.append(el('i')); cells.push(d); mx.append(d); });
+  });
+  mx.addEventListener('mouseover', e => {
+    const t = e.target.closest('[data-r],[data-c]');
+    cells.forEach(x => x.classList.remove('hl'));
+    if (!t) return;
+    const r = t.dataset.r, c = t.dataset.c;
+    cells.forEach(x => { if ((r !== undefined && x.dataset.r === r) || (c !== undefined && x.dataset.c === c)) x.classList.add('hl'); });
+  });
+  mx.addEventListener('mouseleave', () => cells.forEach(x => x.classList.remove('hl')));
+
+  // Counters + draw-in when visible
+  const countUp = n => {
+    const target = +n.dataset.count, suffix = n.dataset.suffix || '';
+    if (reduce) { n.textContent = target + suffix; return; }
+    const t0 = performance.now(), dur = 1300;
+    const step = now => { const p = Math.min((now - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3); n.textContent = Math.round(target * e) + suffix; if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver((es, ob) => {
+    es.forEach(en => {
+      if (!en.isIntersecting) return;
+      ob.unobserve(en.target);
+      if (en.target === svg.parentElement) segs.forEach(s => s.setAttribute('stroke-dasharray', s.dataset.len + ' ' + C));
+      if (en.target === cloud) cloud.classList.add('in');
+      en.target.querySelectorAll && en.target.querySelectorAll('[data-count]').forEach(countUp);
+      if (en.target.hasAttribute && en.target.hasAttribute('data-count')) countUp(en.target);
+    });
+  }, { threshold: 0.3 });
+  [svg.parentElement, cloud, ...section.querySelectorAll('.kpi-num')].forEach(x => io.observe(x));
+  if (reduce) { cloud.classList.add('in'); section.querySelectorAll('[data-count]').forEach(countUp); }
 }
